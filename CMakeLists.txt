@@ -16,11 +16,13 @@ add_subdirectory(libs/SDL3_image EXCLUDE_FROM_ALL)
 add_subdirectory(libs/SDL3_ttf EXCLUDE_FROM_ALL)
 
 include_directories("game"
+                    "game/entities"
                     )
 
 set(SOURCE_FILES
-    main.c
+    game/entities/Ball.c
     game/Game.c
+    main.c
     )
 
 ### Eliminar este comentario para una carpeta de assets
@@ -29,5 +31,5 @@ set(SOURCE_FILES
 #    )
 
 add_executable( ${OUTPUT_NAME} ${SOURCE_FILES} )
-target_compile_options( ${OUTPUT_NAME} PRIVATE -Wall -Werror ) # warning failures for me only
+target_compile_options( ${OUTPUT_NAME} PRIVATE -g -Wall -Werror ) # warning failures for me only
 target_link_libraries(${OUTPUT_NAME} PRIVATE SDL3_ttf::SDL3_ttf SDL3_image::SDL3_image SDL3::SDL3)
