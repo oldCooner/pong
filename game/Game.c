@@ -3,7 +3,10 @@
 SDL_Renderer *pGameRenderer = NULL;
 SDL_Window *pGameWindow = NULL;
 int iWindowWidth, iWindowHeight;
-struct Ball gameBall;
+
+struct sPaddle sPlayerPaddle;
+struct Ball sGameBall;
+uint8_t bGameRunning;
 
 int Game_Init()
 {
@@ -11,26 +14,25 @@ int Game_Init()
     {
         if( TTF_Init() )
         {
-
-            //if( SDL_SetRenderVSync( pGameRenderer, 1 ) )
-            //{
-                SDL_SetRenderDrawColor( pGameRenderer, 0, 0, 0, 255 );
-
-                SDL_SyncWindow( pGameWindow );
-                SDL_GetWindowSize( pGameWindow, &iWindowWidth, &iWindowHeight );
-                printf("La pantalla es X->%i y Y->%i", iWindowWidth, iWindowHeight);
-
-                /*
-                    LOAD ALL TEXTURES HERE
-                */
-                Ball_Init( ( ( iWindowWidth << 16 ) + iWindowHeight ) , &gameBall );
-            /*
-            } else
+            if( ENABLE_V_SYNC )
             {
-                fprintf(stderr, "Failed to Initialize VSync! SDL ERROR: %s\n", SDL_GetError());
-                return 0;
+                if( ! SDL_SetRenderVSync( pGameRenderer, 1 ) )
+                {
+                    fprintf(stderr, "Failed to Initialize VSync! SDL ERROR: %s\n", SDL_GetError());
+                    return 0;
+                }
             }
-                */
+
+            bGameRunning = 1;
+
+            SDL_SyncWindow( pGameWindow );
+            SDL_GetWindowSize( pGameWindow, &iWindowWidth, &iWindowHeight );
+
+            /*
+                LOAD ALL TEXTURES HERE
+            */
+            Ball_Init( ( ( iWindowWidth << 16 ) + iWindowHeight ) , &sGameBall );
+            Paddle_Init( iWindowHeight, &sPlayerPaddle );
         } else
         {
             fprintf(stderr, "Failed to Initialize the TTF Module! SDL ERROR: %s\n", SDL_GetError());
@@ -59,57 +61,64 @@ void Game_Close()
 void Game_Run()
 {
     SDL_Event sdlEvents;
-    int bGameRunning;
 
-    SDL_SetRenderDrawColor( pGameRenderer, 0, 0, 0, 225 );
-    SDL_RenderClear( pGameRenderer );
-    Game_Render();
-    SDL_RenderPresent( pGameRenderer );
-
-    bGameRunning = 1;
     while(bGameRunning)
-    {
-        //get the end time of this loop for Frame Rating
-        uint64_t iEndLoopAtYTicks = SDL_GetTicksNS() + NANOSECONDS_PER_FRAME;
+    { // Main Game Loop
+        uint64_t iEndLoopAtXTicks = SDL_GetTicks() + MILLISECONDS_PER_FRAME; //current time plus MILLISECONDS_PER_FRAME
 
-        SDL_PollEvent(&sdlEvents);
-        if( sdlEvents.type == SDL_EVENT_QUIT )
-        {
-            bGameRunning = 0;
-            break;
-        } else
-        {
-            Game_EventHandling();
-        }
+        Game_Render();
+        Game_EventHandling( &sdlEvents );
+        Game_Tick();
 
         if(!bGameRunning)
             break;
 
-        // Main Game Loop
-        Ball_Step( &gameBall );
-
-        SDL_SetRenderDrawColor( pGameRenderer, 0, 0, 0, 255 );
-        SDL_RenderClear(pGameRenderer);
-        Game_Render();
-        SDL_RenderPresent(pGameRenderer);
-
-        if( SDL_GetTicksNS() < iEndLoopAtYTicks )
-        { //sleep until this frame should end
-            SDL_DelayNS( iEndLoopAtYTicks - SDL_GetTicksNS() );
+        if( ( SDL_GetTicks() < iEndLoopAtXTicks ) && ( ENABLE_V_SYNC == 0 ) )
+        { // sleep until this frame is over
+          // DIY FRAME LIMITING
+          SDL_Delay( iEndLoopAtXTicks - SDL_GetTicks() );
         }
     }
 }
 
 void Game_Render()
 {
-    //draw white parts
-    SDL_SetRenderDrawColor( pGameRenderer, 0xFF, 0xFF, 0xFF, 0xFF);
-    SDL_RenderFillRect( pGameRenderer, &gameBall.sPosicion);
+    SDL_SetRenderDrawColor( pGameRenderer, 0, 0, 0, 255 );
+    SDL_RenderClear(pGameRenderer);
+    /*
+        INSERT CUSTOM RENDERING BELOW HERE
+    */
+
+    SDL_SetRenderDrawColor( pGameRenderer, 255, 255, 255, 255 );
+    SDL_RenderFillRect( pGameRenderer, &sGameBall.sPosicion );
+    SDL_RenderFillRect( pGameRenderer, &sPlayerPaddle.sPosicion );
+
+    /*
+        INSERT CUSTOM RENDERING ABOVE HERE
+    */
+    SDL_RenderPresent(pGameRenderer);
 }
 
-void Game_EventHandling()
+void Game_EventHandling( SDL_Event *pSDLEvent )
 {
+    while( SDL_PollEvent( pSDLEvent ) )
+    {
+        if( pSDLEvent->type == SDL_EVENT_QUIT )
+        {
+            bGameRunning = 0;
+            break;
+        }
+    }
+
     /*
         HANDLE SDL EVENTS HERE
     */
+}
+
+void Game_Tick()
+{
+    /*
+        HANDLE ANYTHING DURING ONE TICK HERE
+    */
+   Ball_Step( &sGameBall );
 }

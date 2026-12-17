@@ -15,11 +15,13 @@ add_subdirectory(libs/SDL3 EXCLUDE_FROM_ALL)
 add_subdirectory(libs/SDL3_image EXCLUDE_FROM_ALL)
 add_subdirectory(libs/SDL3_ttf EXCLUDE_FROM_ALL)
 
-include_directories("game"
+include_directories("game/data"
                     "game/entities"
+                    "game"
                     )
 
 set(SOURCE_FILES
+    game/entities/Paddle.c
     game/entities/Ball.c
     game/Game.c
     main.c
