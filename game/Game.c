@@ -107,6 +107,23 @@ void Game_EventHandling( SDL_Event *pSDLEvent )
         {
             bGameRunning = 0;
             break;
+        }else if( pSDLEvent->type == SDL_EVENT_KEY_DOWN )
+        { // el jugador está pulsando un botón
+            switch( pSDLEvent->key.key )
+            {
+                case SDLK_UP:
+                case SDLK_W:
+                    Paddle_Move( PADDLE_MUEVE_ARRIBA, iWindowHeight, &sPlayerPaddle);
+                    break;
+            
+                case SDLK_DOWN:
+                case SDLK_S:
+                    Paddle_Move( PADDLE_MUEVE_ABAJO, iWindowHeight, &sPlayerPaddle);
+                    break;
+
+                default:
+                    break;
+            }
         }
     }
 

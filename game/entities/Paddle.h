@@ -12,6 +12,13 @@ struct sPaddle
     struct SDL_FRect sPosicion; //las posicioned del paddle
 };
 
+enum PADDLE_DIRECCION 
+{
+    PADDLE_MUEVE_ARRIBA,
+    PADDLE_MUEVE_ABAJO
+};
+
 int Paddle_Init( int iScreenHeight, struct sPaddle *pPaddle );
+void Paddle_Move( enum PADDLE_DIRECCION eDireccion, int iWindowHeight , struct sPaddle *pPaddle );
 
 #endif
