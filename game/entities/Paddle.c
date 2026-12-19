@@ -8,32 +8,44 @@ int Paddle_Init( int iScreenHeight, struct sPaddle *pPaddle )
     pPaddle->sPosicion.h = PADDLE_HEIGHT;
     pPaddle->sPosicion.w = PADDLE_WIDTH;
 
+    pPaddle->iYVelocidad = 0;
+
     return 1;
 }
 
-void Paddle_Move( enum PADDLE_DIRECCION eDireccion, int iWindowHeight , struct sPaddle *pPaddle )
+void Paddle_HandleInput( enum PADDLE_ACTION ePaddleAction, struct sPaddle *pPaddle )
 {
-    if( eDireccion == PADDLE_MUEVE_ARRIBA )
+    switch( ePaddleAction )
     {
-        if( pPaddle->sPosicion.y > 0 )
-        { // tenemos espacio para mover
-            pPaddle->sPosicion.y = pPaddle->sPosicion.y - PADDLE_JUMP_BY_X;
-            if( pPaddle->sPosicion.y < 0 )
-            { // no quiero salir la pantalla
-                pPaddle->sPosicion.y = 0;
-            }
-        }
+        case PADDLE_MUEVE_ARRIBA:
+            pPaddle->iYVelocidad = 0 - PADDLE_JUMP_BY_X;
+            break;
+    
+        case PADDLE_MUEVE_ABAJO:
+            pPaddle->iYVelocidad = PADDLE_JUMP_BY_X;
+            break;
 
-    } else
-    {
-        if( ( pPaddle->sPosicion.y + pPaddle->sPosicion.h ) < iWindowHeight ) 
-        { //tenemos espacio para mover
-            pPaddle->sPosicion.y = pPaddle->sPosicion.y + PADDLE_JUMP_BY_X;
+        case PADDLE_MUEVE_NO_MAS:
+            pPaddle->iYVelocidad = 0;
+            break;
+    
+        default:
+            break;
+    }
+}
 
-            if( ( pPaddle->sPosicion.y + pPaddle->sPosicion.h ) > iWindowHeight )
-            { // no quiero salir la pantalla
-                pPaddle->sPosicion.y = (iWindowHeight - PADDLE_HEIGHT);
-            }
-        }
+
+void Paddle_Step( int iWindowHeight, struct sPaddle *pPaddle )
+{
+    pPaddle->sPosicion.y += pPaddle->iYVelocidad; //mueve
+
+    // la revisa
+    if( pPaddle->sPosicion.y < 0 )
+    { // demasiado alto
+        pPaddle->sPosicion.y = 0;
+    }
+    else if ( ( pPaddle->sPosicion.y + PADDLE_HEIGHT ) > iWindowHeight  )
+    { // demasiado bajo
+        pPaddle->sPosicion.y = iWindowHeight - PADDLE_HEIGHT;
     }
 }

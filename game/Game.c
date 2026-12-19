@@ -113,18 +113,34 @@ void Game_EventHandling( SDL_Event *pSDLEvent )
             {
                 case SDLK_UP:
                 case SDLK_W:
-                    Paddle_Move( PADDLE_MUEVE_ARRIBA, iWindowHeight, &sPlayerPaddle);
+                    Paddle_HandleInput( PADDLE_MUEVE_ARRIBA, &sPlayerPaddle );
                     break;
             
                 case SDLK_DOWN:
                 case SDLK_S:
-                    Paddle_Move( PADDLE_MUEVE_ABAJO, iWindowHeight, &sPlayerPaddle);
+                    Paddle_HandleInput( PADDLE_MUEVE_ABAJO, &sPlayerPaddle );
                     break;
 
                 default:
                     break;
             }
+        }else if ( pSDLEvent->type == SDL_EVENT_KEY_UP )
+        {
+            switch( pSDLEvent->key.key )
+            {
+                case SDLK_UP:
+                case SDLK_W:
+                case SDLK_DOWN:
+                case SDLK_S:
+                    Paddle_HandleInput( PADDLE_MUEVE_NO_MAS, &sPlayerPaddle );
+                    break;
+
+                default:
+                    break;
+            }
+
         }
+
     }
 
     /*
@@ -137,5 +153,9 @@ void Game_Tick()
     /*
         HANDLE ANYTHING DURING ONE TICK HERE
     */
-   Ball_Step( &sGameBall );
+
+    Ball_Step( iWindowWidth, iWindowHeight, &sGameBall );
+    Paddle_Step( iWindowHeight, &sPlayerPaddle );
+
+    //Check ball for collision
 }

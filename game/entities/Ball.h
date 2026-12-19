@@ -20,6 +20,6 @@ struct Ball
 };
 
 int Ball_Init( uint32_t iCenterScreen, struct Ball *pBall );
-void Ball_Step( struct Ball *pBall );
+void Ball_Step( int iScreenWidth, int iScreenHeight, struct Ball *pBall );
 
 #endif
